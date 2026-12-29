@@ -1,29 +1,75 @@
 #include <stdio.h>
+#include <stdlib.h>
+
+#define MAX_ENTRIES 1000
+
+struct Entry {
+    int id;
+    int count;
+};
+
+void AddId(struct Entry entries[], int *size, int id);
 
 int main(int argc, char *argv[]) {
-    // 1. Check that a filename was provided
+    struct Entry entries[MAX_ENTRIES];
+    int size = 0;
+
     if (argc != 2) {
-        fprintf(stderr, "usage: %s <filename>\n", argv[0]);
+        fprintf(stderr, "Usage: %s <filename>\n", argv[0]);
         return 1;
     }
 
-    // 2. Open the file for reading
     FILE *f = fopen(argv[1], "r");
 
-    // 3. Check whether the file opened successfully
     if (f == NULL) {
         perror(argv[1]);
         return 1;
     }
 
+    // Build frequency table
     char line[1024];
-    while(fgets(line, 1024, f)!= NULL) {
-        printf("%s", line);
+
+    while (fgets(line, sizeof(line), f) != NULL) {
+        int number = atoi(line);
+        AddId(entries, &size, number);
     }
 
-
-    // 4. Close the file
     fclose(f);
 
+    // Find the three most frequent IDs
+    struct Entry first = {0, 0};
+    struct Entry second = {0, 0};
+    struct Entry third = {0, 0};
+
+    for (int i = 0; i < size; i++) {
+        if (entries[i].count > first.count) {
+            third = second;
+            second = first;
+            first = entries[i];
+        } else if (entries[i].count > second.count) {
+            third = second;
+            second = entries[i];
+        } else if (entries[i].count > third.count) {
+            third = entries[i];
+        }
+    }
+
+    long long result = (long long)first.id * second.id * third.id;
+
+    printf("%lld\n", result);
+
     return 0;
+}
+
+void AddId(struct Entry entries[], int *size, int id) {
+    for (int i = 0; i < *size; i++) {
+        if (entries[i].id == id) {
+            entries[i].count++;
+            return;
+        }
+    }
+
+    entries[*size].id = id;
+    entries[*size].count = 1;
+    (*size)++;
 }
