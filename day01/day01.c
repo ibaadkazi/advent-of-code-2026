@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <limits.h>
 
 #define MAX_ENTRIES 1000
 
@@ -36,7 +37,7 @@ int main(int argc, char *argv[]) {
 
     fclose(f);
 
-    // Find the three most frequent IDs
+    // Part 1: Find the three most frequent IDs
     struct Entry first = {0, 0};
     struct Entry second = {0, 0};
     struct Entry third = {0, 0};
@@ -55,12 +56,33 @@ int main(int argc, char *argv[]) {
     }
 
     long long result = (long long)first.id * second.id * third.id;
-
     printf("%lld\n", result);
+
+    // Part 2: Find the three least frequent IDs
+    struct Entry third_last = {0, INT_MAX};
+    struct Entry second_last = {0, INT_MAX};
+    struct Entry last = {0, INT_MAX};
+
+    for (int i = 0; i < size; i++) {
+        if (entries[i].count < last.count) {
+            third_last = second_last;
+            second_last = last;
+            last = entries[i];
+        } else if (entries[i].count < second_last.count) {
+            third_last = second_last;
+            second_last = entries[i];
+        } else if (entries[i].count < third_last.count) {
+            third_last = entries[i];
+        }
+    }
+
+    long long result2 = (long long)third_last.id * second_last.id * last.id;
+    printf("%lld\n", result2);
 
     return 0;
 }
 
+// Insert a new ID or increment its existing frequency
 void AddId(struct Entry entries[], int *size, int id) {
     for (int i = 0; i < *size; i++) {
         if (entries[i].id == id) {
