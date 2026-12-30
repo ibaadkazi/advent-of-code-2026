@@ -9,12 +9,13 @@ make
 ./day01/day01 day01/input.txt
 ```
 
-Puzzle inputs aren't included, at the request of the Advent of Code author.
+Swap in any other day's number to run that day. Puzzle inputs aren't included, at the request of the Advent of Code author.
 
 ## Notes
 
-`n` is the number of input lines and `d` is the number of different IDs.
+`n` is the size of the input (lines for Day 1, letters for Day 2) and `d` is the number of different IDs.
 
 | Day | Key idea | Big-O | What I'd do differently |
 |---|---|---|---|
 | 1 | Store each unique ID and its frequency in an array of structs, then find the three most and least frequent | O(n × d) | Use the IDs as array indices to count directly, since their range is small |
+| 2 | Sum the forward distance between colours. For the maximum, count each colour and use up all of one before jumping to the furthest one left (r, v, b, g, y, o) | O(n) | Use modulo for the circular distance instead of stepping through each position |
