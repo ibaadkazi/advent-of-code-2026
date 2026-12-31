@@ -48,7 +48,7 @@ int main(int argc, char *argv[]) {
         num_rows++;
     }
 
-    // Count all grid-aligned squares
+    // Part 1: Count grid-aligned squares
     for (int i = 0; i < num_rows; i++) {
         for (int j = 0; j < num_cols; j++) {
             if (arr[i][j] == '#') {
@@ -64,6 +64,60 @@ int main(int argc, char *argv[]) {
     }
 
     printf("Part 1: %lld\n", count);
+
+    count = 0;
+
+    // Part 2: Count squares of all orientations
+    for (int i = 0; i < num_rows; i++) {
+        for (int j = 0; j < num_cols; j++) {
+
+            if (arr[i][j] == '#') {
+
+                for (int k = 0; k < num_rows; k++) {
+                    for (int l = 0; l < num_cols; l++) {
+
+                        if (arr[k][l] == '#') {
+
+                            // Skip identical trees
+                            if (i == k && j == l) {
+                                continue;
+                            }
+
+                            // Calculate displacement
+                            int dr = k - i;
+                            int dc = l - j;
+
+                            // Calculate remaining corners
+                            int c_row = i + dc;
+                            int c_col = j - dr;
+
+                            int d_row = k + dc;
+                            int d_col = l - dr;
+
+                            // Check boundaries
+                            if (c_row < 0 || c_row >= num_rows ||
+                                c_col < 0 || c_col >= num_cols ||
+                                d_row < 0 || d_row >= num_rows ||
+                                d_col < 0 || d_col >= num_cols) {
+                                continue;
+                            }
+
+                            // Check remaining corners
+                            if (arr[c_row][c_col] == '#' &&
+                                arr[d_row][d_col] == '#') {
+                                count++;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // Each square is counted four times
+    count /= 4;
+
+    printf("Part 2: %lld\n", count);
 
     fclose(f);
 
